@@ -1,6 +1,6 @@
 id = "stash"
 name = "Stash"
-version = "0.1.0"
+version = "0.1.1"
 contract = "1.22"
 description = "Set a half-written prompt aside with Ctrl+S and bring it back later"
 entry = "init.js"

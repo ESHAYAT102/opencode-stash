@@ -133,8 +133,10 @@ module.exports = plugin.defineWindow((ctx) => {
           align: "center",
           radius: 4,
           fill: index === at ? "surface-hover" : undefined,
-          hover: "surface-hover",
-          hoverGroup: true,
+          // The pointer moves the same selection the arrow keys do, so only one row is lit.
+          onHover: view.Handler((event) => {
+            if (event.entered) row.Set(index);
+          }),
           onPress: view.Handler(() => restore(draft.id)),
         }, [
           ui.col({ key: `text-${draft.id}`, grow: 1, shrink: true, minW: 0, clip: true, h: 20, justify: "center" }, [
