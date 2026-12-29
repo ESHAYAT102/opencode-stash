@@ -1,0 +1,13 @@
+id = "stash"
+name = "Stash"
+version = "0.1.0"
+contract = "1.22"
+description = "Set a half-written prompt aside with Ctrl+S and bring it back later"
+entry = "init.js"
+homepage = "https://github.com/ESHAYAT102/opencode-stash"
+license = "MIT"
+authors = ["ESHAYAT102"]
+
+[[stores]]
+name = "drafts"
+scope = "global"
