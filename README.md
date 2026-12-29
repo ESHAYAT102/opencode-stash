@@ -6,10 +6,16 @@ A prompt stash for **OpenCode Desktop**. Halfway through a prompt and need to as
 
 ## Install
 
-Linux and macOS:
+macOS and Linux:
 
 ```sh
-curl -fsSL https://get.eshayat.com/opencode-stash/install.sh | sh
+curl -fsSL https://get.eshayat.com/opencode-stash/scripts/install.sh | sh
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://get.eshayat.com/opencode-stash/scripts/install.ps1 | iex
 ```
 
 Then:
@@ -17,17 +23,18 @@ Then:
 1. Quit OpenCode Desktop completely and open it again.
 2. Allow the **Stash** plugin when Desktop asks. It asks once for any plugin that does not ship with the app, and again after an update changes its files.
 
-Want to read the script before running it? It is [install.sh](install.sh).
-
-### Windows, or by hand
-
-Copy [`plugin/plugin.toml`](plugin/plugin.toml) and [`plugin/init.js`](plugin/init.js) into a folder named `stash` inside your OpenCode plugins folder:
+The plugin is installed to:
 
 ```
-~/.config/opencode/plugins/stash/
+~/.config/opencode/plugins/stash/          # macOS and Linux
+$HOME\.config\opencode\plugins\stash\       # Windows
 ```
 
-On Windows that is `%USERPROFILE%\.config\opencode\plugins\stash\`.
+If `OPENCODE_CONFIG_DIR` is set, the scripts use its `plugins/stash` folder.
+
+### By hand
+
+Copy [`plugin/plugin.toml`](plugin/plugin.toml) and [`plugin/init.js`](plugin/init.js) into the folder above.
 
 ## Use
 
@@ -54,16 +61,24 @@ Restoring a draft while you have other text in the prompt stashes that text firs
 
 ## Requirements
 
-OpenCode Desktop **2.7.0** or newer. It was tested on 2.7.0 on Linux; macOS and Windows have not been tested.
+OpenCode Desktop **2.7.0** or newer. It was tested on 2.7.0 on Linux; The app itself has not been tested on macOS or Windows.
 
-## Update or remove
+## Update
 
-Update by running the install command again.
+Run the install command again.
 
-Remove:
+## Uninstall
+
+macOS and Linux:
 
 ```sh
-curl -fsSL https://get.eshayat.com/opencode-stash/install.sh | sh -s -- --uninstall
+curl -fsSL https://get.eshayat.com/opencode-stash/scripts/uninstall.sh | sh
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://get.eshayat.com/opencode-stash/scripts/uninstall.ps1 | iex
 ```
 
 ## License
