@@ -5,15 +5,17 @@ const ui = require("@opencode/ui");
 module.exports = plugin.defineWindow((ctx) => {
   const Composer = ctx.GetService("Composer");
   const Store = ctx.GetService("Store");
-  const Popover = ctx.GetService("Popover");
+  // While the list is open an invisible listbox holds the keyboard. The prompt would keep Enter and
+  // Escape for itself, and the app draws a focus outline on anything you can see.
+  const Layout = ctx.GetService("Layout");
 
   // Newest first. Saved by the app, so drafts survive a restart.
   const drafts = Store.Value("drafts", []);
-  // The highlighted row of the list.
-  const row = Store.Memory("row", 0);
+  // The highlighted row while the list is open, or -1.
+  const row = Store.Memory("row", -1);
 
-  const isOpen = () => Popover.IsOpen("list");
-  const close = () => Popover.Close();
+  const isOpen = () => row.Get() >= 0 && drafts.Get().length > 0;
+  const close = () => row.Set(-1);
   // Close and give the prompt the keyboard back.
   const leave = () => {
     close();
@@ -53,7 +55,8 @@ module.exports = plugin.defineWindow((ctx) => {
   const open = () => {
     if (drafts.Get().length === 0) return;
     row.Set(0);
-    Popover.Open({ id: "list", anchorKey: "stash-badge", triggerKey: "stash-badge", side: "top", align: "start", gap: 6 });
+    // It can only take focus once it has been drawn.
+    setTimeout(() => Layout.Focus("stash-key-target"), 100);
   };
 
   const pick = () => {
@@ -92,8 +95,8 @@ module.exports = plugin.defineWindow((ctx) => {
     row.Set((active() + by + count) % count);
   };
   const onKey = (event) => {
-    if (!isOpen()) return;
     const draft = drafts.Get()[active()];
+    if (!isOpen() || !draft) return;
     switch (event.keyName) {
       case "ArrowUp": return step(-1);
       case "ArrowDown": return step(1);
@@ -114,12 +117,13 @@ module.exports = plugin.defineWindow((ctx) => {
 
   const preview = (text) => text.trim().replace(/\s+/g, " ").slice(0, 200);
 
-  ctx.AddPopover({
+  // Drawn in the composer itself: the app's popovers take the keyboard and draw a focus ring.
+  ctx.AddSlot({
     id: "list",
-    title: "Stashed prompts",
-    width: 420,
+    at: "composer.before",
     render: (view) => {
       const list = drafts.Get();
+      if (!isOpen()) return null;
       const at = active();
 
       const rows = list.map((draft, index) =>
@@ -150,22 +154,28 @@ module.exports = plugin.defineWindow((ctx) => {
           }),
         ]));
 
-      return ui.listbox({
-        key: "list",
-        w: 420,
-        maxH: 240,
-        scrollY: true,
-        pad: 4,
-        radius: 8,
-        fill: "surface-1",
-        shadow: "floating",
-        focusGroup: true,
-        // The keyboard goes to the list, so Enter does not reach the prompt.
-        autofocus: true,
-        label: "Stashed prompts",
-        keys: ["ArrowUp", "ArrowDown", "Enter", "Delete", "Backspace", "Escape"],
-        onKey: view.Handler(onKey),
-      }, rows);
+      return ui.col({ key: "stash-list", w: "full", align: "center", pb: 8 }, [
+        ui.col({
+          key: "list",
+          w: "full",
+          maxH: 240,
+          scrollY: true,
+          pad: 4,
+          radius: 8,
+          fill: "surface-1",
+          shadow: "floating",
+        }, rows),
+        // Focusable but out of sight: an opacity of 0 would stop it taking focus, so it is clipped.
+        ui.col({ key: "stash-keys-clip", w: 0, h: 0, clip: true }, [
+          ui.listbox({
+            key: "stash-keys",
+            label: "Stashed prompts",
+            focusGroup: true,
+            keys: ["ArrowUp", "ArrowDown", "Enter", "Delete", "Backspace", "Escape"],
+            onKey: view.Handler(onKey),
+          }, [ui.button({ key: "stash-key-target", text: "", size: "small", variant: "ghost" })]),
+        ]),
+      ]);
     },
   });
 
