@@ -2,7 +2,7 @@
 
 A prompt stash for **OpenCode Desktop**. Halfway through a prompt and need to ask something else first? Press **Ctrl+S**, ask it, then bring your draft back.
 
-![The stash list above the prompt box](assets/screenshot.png)
+![The stash list open over the prompt box](assets/screenshot.png)
 
 ## Install
 
@@ -43,7 +43,7 @@ Copy [`plugin/plugin.toml`](plugin/plugin.toml) and [`plugin/init.js`](plugin/in
 | **Ctrl+S** with text in the prompt | The text is stashed and the prompt is cleared |
 | **Ctrl+S** on an empty prompt, one draft | The draft comes back |
 | **Ctrl+S** on an empty prompt, several drafts | The list opens |
-| Click **N stashed** above the prompt | Same as the two rows above |
+| Click **N stashed** next to the model picker | Same as the two rows above |
 | **↑ / ↓** in the list | Pick a draft |
 | **Enter** or click a draft | Restore it |
 | **Delete**, **Backspace** or **Remove** | Delete it |

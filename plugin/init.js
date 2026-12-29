@@ -5,15 +5,15 @@ const ui = require("@opencode/ui");
 module.exports = plugin.defineWindow((ctx) => {
   const Composer = ctx.GetService("Composer");
   const Store = ctx.GetService("Store");
-  const Layout = ctx.GetService("Layout");
+  const Popover = ctx.GetService("Popover");
 
   // Newest first. Saved by the app, so drafts survive a restart.
   const drafts = Store.Value("drafts", []);
-  // The highlighted row while the list is open, or -1.
-  const row = Store.Memory("row", -1);
+  // The highlighted row of the list.
+  const row = Store.Memory("row", 0);
 
-  const isOpen = () => row.Get() >= 0 && drafts.Get().length > 0;
-  const close = () => row.Set(-1);
+  const isOpen = () => Popover.IsOpen("list");
+  const close = () => Popover.Close();
   // Close and give the prompt the keyboard back.
   const leave = () => {
     close();
@@ -53,8 +53,7 @@ module.exports = plugin.defineWindow((ctx) => {
   const open = () => {
     if (drafts.Get().length === 0) return;
     row.Set(0);
-    // The keyboard goes to the list, so Enter does not reach the prompt.
-    Layout.Focus("list");
+    Popover.Open({ id: "list", anchorKey: "stash-badge", triggerKey: "stash-badge", side: "top", align: "start", gap: 6 });
   };
 
   const pick = () => {
@@ -115,13 +114,13 @@ module.exports = plugin.defineWindow((ctx) => {
 
   const preview = (text) => text.trim().replace(/\s+/g, " ").slice(0, 200);
 
-  ctx.AddSlot({
-    id: "badge",
-    at: "composer.before",
+  ctx.AddPopover({
+    id: "list",
+    title: "Stashed prompts",
+    width: 420,
     render: (view) => {
       const list = drafts.Get();
-      if (list.length === 0) return null;
-      const at = isOpen() ? active() : -1;
+      const at = active();
 
       const rows = list.map((draft, index) =>
         ui.row({
@@ -151,25 +150,39 @@ module.exports = plugin.defineWindow((ctx) => {
           }),
         ]));
 
-      return ui.col({ key: "stash", w: "full", gap: 8, align: "end", pb: 8 }, [
-        at >= 0 && ui.listbox({
-          key: "list",
-          w: 420,
-          maxH: 240,
-          scrollY: true,
-          pad: 4,
-          radius: 8,
-          fill: "surface-1",
-          shadow: "floating",
-          focusGroup: true,
-          label: "Stashed prompts",
-          keys: ["ArrowUp", "ArrowDown", "Enter", "Delete", "Backspace", "Escape"],
-          onKey: view.Handler(onKey),
-        }, rows),
+      return ui.listbox({
+        key: "list",
+        w: 420,
+        maxH: 240,
+        scrollY: true,
+        pad: 4,
+        radius: 8,
+        fill: "surface-1",
+        shadow: "floating",
+        focusGroup: true,
+        // The keyboard goes to the list, so Enter does not reach the prompt.
+        autofocus: true,
+        label: "Stashed prompts",
+        keys: ["ArrowUp", "ArrowDown", "Enter", "Delete", "Backspace", "Escape"],
+        onKey: view.Handler(onKey),
+      }, rows);
+    },
+  });
+
+  // In the prompt box's toolbar, so it never takes a line of its own.
+  ctx.AddSlot({
+    id: "badge",
+    at: "composer.toolbar",
+    render: (view) => {
+      const count = drafts.Get().length;
+      if (count === 0) return null;
+      // The app renames a slot's outermost element, so the button sits in a row to keep its key.
+      return ui.row({ key: "stash", align: "center" }, [
         ui.button({
-          key: "badge",
-          text: `${list.length} stashed`,
-          variant: "neutral",
+          key: "stash-badge",
+          text: `${count} stashed`,
+          size: "small",
+          variant: "ghost-muted",
           onPress: view.Handler(pick),
         }),
       ]);
